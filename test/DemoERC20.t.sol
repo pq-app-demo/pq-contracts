@@ -18,6 +18,27 @@ contract DemoERC20Test is Test {
         assertEq(token.symbol(), "PQD");
         assertEq(token.decimals(), 18);
         assertEq(token.totalSupply(), 0);
+        assertEq(token.owner(), address(this));
+    }
+
+    function test_owner_can_mint() public {
+        vm.expectEmit(true, true, false, true);
+        emit DemoERC20.Transfer(address(0), alice, 20_000_000 ether);
+        token.mint(alice, 20_000_000 ether);
+
+        assertEq(token.balanceOf(alice), 20_000_000 ether);
+        assertEq(token.totalSupply(), 20_000_000 ether);
+    }
+
+    function test_mint_rejects_non_owner_and_zero_recipient() public {
+        vm.prank(alice);
+        vm.expectRevert(bytes("Not owner"));
+        token.mint(alice, 1 ether);
+
+        vm.expectRevert(bytes("Invalid address"));
+        token.mint(address(0), 1 ether);
+
+        assertEq(token.totalSupply(), 0);
     }
 
     function test_faucet_mints_once() public {

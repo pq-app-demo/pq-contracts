@@ -7,6 +7,7 @@ contract DemoERC20 {
     string public constant symbol = "PQD";
     uint8 public constant decimals = 18;
 
+    address public immutable owner;
     uint256 public totalSupply;
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
@@ -14,6 +15,16 @@ contract DemoERC20 {
 
     event Transfer(address indexed from, address indexed to, uint256 amount);
     event Approval(address indexed owner, address indexed spender, uint256 amount);
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    function mint(address to, uint256 amount) external {
+        require(msg.sender == owner, "Not owner");
+        require(to != address(0), "Invalid address");
+        _mint(to, amount);
+    }
 
     function faucet() external {
         require(!claimed[msg.sender], "Already claimed");
