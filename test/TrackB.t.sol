@@ -34,20 +34,17 @@ contract ReenterTarget {
     SmartAccount public account;
     uint256 public deadline;
     bytes public ecdsaSig;
-    bytes public pqPublicKey;
     bytes public pqSignature;
 
     function arm(
         SmartAccount account_,
         uint256 deadline_,
         bytes memory ecdsaSig_,
-        bytes memory pqPublicKey_,
         bytes memory pqSignature_
     ) external {
         account = account_;
         deadline = deadline_;
         ecdsaSig = ecdsaSig_;
-        pqPublicKey = pqPublicKey_;
         pqSignature = pqSignature_;
     }
 
@@ -56,7 +53,7 @@ contract ReenterTarget {
         if (armedOnce) return;
         armedOnce = true;
         try account.execute(
-            address(this), 0, abi.encodeWithSelector(this.ping.selector), deadline, ecdsaSig, pqPublicKey, pqSignature
+            address(this), 0, abi.encodeWithSelector(this.ping.selector), deadline, ecdsaSig, pqSignature
         ) {} catch {}
     }
 }
@@ -133,7 +130,7 @@ contract TrackBTest is Test {
         assertEq(register.getSmartAccount(owner), deployed);
         assertEq(register.getEoa(deployed), owner);
         assertEq(SmartAccount(payable(deployed)).eoaOwner(), owner);
-        assertEq(SmartAccount(payable(deployed)).pqPubKeyHash(), keccak256(pk));
+        assertEq(SmartAccount(payable(deployed)).pqPubKey(), pk);
         assertEq(SmartAccount(payable(deployed)).nonce(), 0);
     }
 
@@ -171,7 +168,7 @@ contract TrackBTest is Test {
         bytes memory ecdsaSig = _sign(account, bob, 0.4 ether, "", deadline);
 
         vm.prank(owner);
-        account.execute(bob, 0.4 ether, "", deadline, ecdsaSig, pk, pqSig);
+        account.execute(bob, 0.4 ether, "", deadline, ecdsaSig, pqSig);
 
         assertEq(bob.balance, 0.4 ether);
         assertEq(address(account).balance, 1.6 ether);
@@ -179,7 +176,7 @@ contract TrackBTest is Test {
 
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid ECDSA signature"));
-        account.execute(bob, 0.4 ether, "", deadline, ecdsaSig, pk, pqSig);
+        account.execute(bob, 0.4 ether, "", deadline, ecdsaSig, pqSig);
         assertEq(account.nonce(), 1);
         assertEq(bob.balance, 0.4 ether);
     }
@@ -196,7 +193,7 @@ contract TrackBTest is Test {
         bytes memory ecdsaSig = _sign(account, address(token), 0, data, deadline);
 
         vm.prank(owner);
-        account.execute(address(token), 0, data, deadline, ecdsaSig, pk, pqSig);
+        account.execute(address(token), 0, data, deadline, ecdsaSig, pqSig);
 
         assertEq(token.balanceOf(bob), 7 ether);
         assertEq(token.balanceOf(address(account)), 18 ether);
@@ -207,36 +204,30 @@ contract TrackBTest is Test {
         SmartAccount account = _createFunded(1 ether);
         bytes memory exactSig = _sign(account, bob, 0.1 ether, "", block.timestamp);
         vm.prank(owner);
-        account.execute(bob, 0.1 ether, "", block.timestamp, exactSig, pk, pqSig);
+        account.execute(bob, 0.1 ether, "", block.timestamp, exactSig, pqSig);
         assertEq(account.nonce(), 1);
 
         uint256 expired = block.timestamp - 1;
         vm.prank(owner);
         vm.expectRevert(bytes("Expired"));
-        account.execute(bob, 0.1 ether, "", expired, exactSig, pk, pqSig);
+        account.execute(bob, 0.1 ether, "", expired, exactSig, pqSig);
         assertEq(account.nonce(), 1);
     }
 
-    function test_wrong_pubkey_ecdsa_and_pq_do_not_change_nonce() public {
+    function test_wrong_ecdsa_and_pq_do_not_change_nonce() public {
         SmartAccount account = _createFunded(1 ether);
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory ecdsaSig = _sign(account, bob, 0.2 ether, "", deadline);
 
-        bytes memory wrongKey = pk;
-        wrongKey[1] = 0x05;
-        vm.prank(owner);
-        vm.expectRevert(bytes("Invalid PQ public key"));
-        account.execute(bob, 0.2 ether, "", deadline, ecdsaSig, wrongKey, pqSig);
-
         bytes memory wrongEcdsa = _signWith(uint256(2), account, bob, 0.2 ether, "", deadline);
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid ECDSA signature"));
-        account.execute(bob, 0.2 ether, "", deadline, wrongEcdsa, pk, pqSig);
+        account.execute(bob, 0.2 ether, "", deadline, wrongEcdsa, pqSig);
 
         precompile.setPass(false);
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid PQ signature"));
-        account.execute(bob, 0.2 ether, "", deadline, ecdsaSig, pk, pqSig);
+        account.execute(bob, 0.2 ether, "", deadline, ecdsaSig, pqSig);
 
         assertEq(account.nonce(), 0);
         assertEq(bob.balance, 0);
@@ -250,7 +241,7 @@ contract TrackBTest is Test {
         bytes memory missingSig = _sign(missingAccount, bob, 0, "", deadline);
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid PQ signature"));
-        missingAccount.execute(bob, 0, "", deadline, missingSig, pk, pqSig);
+        missingAccount.execute(bob, 0, "", deadline, missingSig, pqSig);
         assertEq(missingAccount.nonce(), 0);
 
         PQVerify reverting = new PQVerify(address(new RevertingPrecompile()));
@@ -258,7 +249,7 @@ contract TrackBTest is Test {
         bytes memory revertingSig = _sign(revertingAccount, bob, 0, "", deadline);
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid PQ signature"));
-        revertingAccount.execute(bob, 0, "", deadline, revertingSig, pk, pqSig);
+        revertingAccount.execute(bob, 0, "", deadline, revertingSig, pqSig);
         assertEq(revertingAccount.nonce(), 0);
     }
 
@@ -273,11 +264,11 @@ contract TrackBTest is Test {
         bytes memory shortPq = new bytes(32);
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid PQ signature"));
-        account.execute(bob, 0, "", deadline, ecdsaSig, pk, shortPq);
+        account.execute(bob, 0, "", deadline, ecdsaSig, shortPq);
 
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid signature length"));
-        account.execute(bob, 0, "", deadline, hex"11", pk, pqSig);
+        account.execute(bob, 0, "", deadline, hex"11", pqSig);
         assertEq(account.nonce(), 0);
     }
 
@@ -289,7 +280,7 @@ contract TrackBTest is Test {
 
         bytes memory lowV = abi.encodePacked(r, s, bytes1(v - 27));
         vm.prank(owner);
-        account.execute(bob, 0.05 ether, "", deadline, lowV, pk, pqSig);
+        account.execute(bob, 0.05 ether, "", deadline, lowV, pqSig);
         assertEq(account.nonce(), 1);
 
         (, bytes32 nextDigest) = account.hashIntent(bob, 0.05 ether, "", deadline);
@@ -301,7 +292,7 @@ contract TrackBTest is Test {
 
         vm.prank(owner);
         vm.expectRevert(bytes("Invalid ECDSA signature"));
-        account.execute(bob, 0.05 ether, "", deadline, malleable, pk, pqSig);
+        account.execute(bob, 0.05 ether, "", deadline, malleable, pqSig);
         assertEq(account.nonce(), 1);
     }
 
@@ -311,10 +302,10 @@ contract TrackBTest is Test {
         uint256 deadline = block.timestamp + 1 hours;
         bytes memory data = abi.encodeWithSelector(target.ping.selector);
         bytes memory ecdsaSig = _sign(account, address(target), 0.25 ether, data, deadline);
-        target.arm(account, deadline, ecdsaSig, pk, pqSig);
+        target.arm(account, deadline, ecdsaSig, pqSig);
 
         vm.prank(owner);
-        account.execute(address(target), 0.25 ether, data, deadline, ecdsaSig, pk, pqSig);
+        account.execute(address(target), 0.25 ether, data, deadline, ecdsaSig, pqSig);
 
         assertEq(target.calls(), 1);
         assertEq(account.nonce(), 1);
@@ -331,13 +322,13 @@ contract TrackBTest is Test {
         bytes memory ecdsaSig = _sign(account, address(rejector), 0, data, deadline);
         vm.prank(owner);
         vm.expectRevert(bytes("nope"));
-        account.execute(address(rejector), 0, data, deadline, ecdsaSig, pk, pqSig);
+        account.execute(address(rejector), 0, data, deadline, ecdsaSig, pqSig);
 
         bytes memory emptyData = abi.encodeWithSelector(Rejector.failEmpty.selector);
         bytes memory emptySig = _sign(account, address(rejector), 0, emptyData, deadline);
         vm.prank(owner);
         vm.expectRevert(bytes("Execution failed"));
-        account.execute(address(rejector), 0, emptyData, deadline, emptySig, pk, pqSig);
+        account.execute(address(rejector), 0, emptyData, deadline, emptySig, pqSig);
         assertEq(account.nonce(), 0);
     }
 

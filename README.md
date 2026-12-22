@@ -69,4 +69,4 @@ forge verify-contract <address> src/SmartAccountFactory.sol:SmartAccountFactory 
 - `innerHash = keccak256(abi.encode(chainId, account, target, value, data, nonce, deadline))`
 - `digest = keccak256("\x19Ethereum Signed Message:\n32" || innerHash)`
 
-MetaMask 对 32 字节 `innerHash` 做 `personal_sign`。ML-DSA-65 对 32 字节 `digest` 签名。公钥 1952 字节，签名 3309 字节。
+MetaMask 对 32 字节 `innerHash` 做 `personal_sign`。ML-DSA-65 对 32 字节 `digest` 签名。公钥 1952 字节，签名 3309 字节。`initialize` 把完整公钥写入 `pqPubKey`。`execute` 只接收 ECDSA 签名和 ML-DSA 签名，验签时使用账户里保存的公钥。

@@ -90,11 +90,6 @@
         "internalType": "bytes"
       },
       {
-        "name": "pqPublicKey",
-        "type": "bytes",
-        "internalType": "bytes"
-      },
-      {
         "name": "pqSignature",
         "type": "bytes",
         "internalType": "bytes"
@@ -204,13 +199,13 @@
   },
   {
     "type": "function",
-    "name": "pqPubKeyHash",
+    "name": "pqPubKey",
     "inputs": [],
     "outputs": [
       {
         "name": "",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "type": "bytes",
+        "internalType": "bytes"
       }
     ],
     "stateMutability": "view"

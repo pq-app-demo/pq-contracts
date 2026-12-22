@@ -15,16 +15,18 @@ Record of the Track B contracts deployed on 2026-12-22.
 
 `IntentHash` is an internal library. It has no deployed address and no external ABI.
 
+This redeploy stores the full ML-DSA public key on `SmartAccount.pqPubKey`. `execute` takes ECDSA and ML-DSA signatures only.
+
 ## Contracts
 
 | Contract | Address | ABI |
 |---|---|---|
 | MockPQPrecompile | [`0x35e184BF640d72e8Dae095c845e07ee425dFA0B9`](https://testnet.bscscan.com/address/0x35e184BF640d72e8Dae095c845e07ee425dFA0B9) | [`abi/MockPQPrecompile.json`](abi/MockPQPrecompile.json) |
-| PQVerify | [`0x4291be7129b1405A60029cb40fD6BA211F72E2eE`](https://testnet.bscscan.com/address/0x4291be7129b1405A60029cb40fD6BA211F72E2eE) | [`abi/PQVerify.json`](abi/PQVerify.json) |
-| PQRegister | [`0x31E82D4f843158A0da42740707Dfc883f1be1885`](https://testnet.bscscan.com/address/0x31E82D4f843158A0da42740707Dfc883f1be1885) | [`abi/PQRegister.json`](abi/PQRegister.json) |
-| SmartAccountFactory | [`0x397F310beCd3926761d9C409390d0EcfB0d58131`](https://testnet.bscscan.com/address/0x397F310beCd3926761d9C409390d0EcfB0d58131) | [`abi/SmartAccountFactory.json`](abi/SmartAccountFactory.json) |
-| SmartAccount implementation | [`0x995B4cb6cC6f6E0b3a50BD6E6a9E2f081aC47561`](https://testnet.bscscan.com/address/0x995B4cb6cC6f6E0b3a50BD6E6a9E2f081aC47561) | [`abi/SmartAccount.json`](abi/SmartAccount.json) |
-| DemoERC20 | [`0x5e89299A2e1C251422Bf82642aBd69f9D175C800`](https://testnet.bscscan.com/address/0x5e89299A2e1C251422Bf82642aBd69f9D175C800) | [`abi/DemoERC20.json`](abi/DemoERC20.json) |
+| PQVerify | [`0x4eED0878aD3C18a6D05652fD55015739361208B6`](https://testnet.bscscan.com/address/0x4eED0878aD3C18a6D05652fD55015739361208B6) | [`abi/PQVerify.json`](abi/PQVerify.json) |
+| PQRegister | [`0xe83c6C6d4088d453E348c0C4054aC2f24B7B4122`](https://testnet.bscscan.com/address/0xe83c6C6d4088d453E348c0C4054aC2f24B7B4122) | [`abi/PQRegister.json`](abi/PQRegister.json) |
+| SmartAccountFactory | [`0x2f7F848Cece532e63569B52DDc1053E640A4a519`](https://testnet.bscscan.com/address/0x2f7F848Cece532e63569B52DDc1053E640A4a519) | [`abi/SmartAccountFactory.json`](abi/SmartAccountFactory.json) |
+| SmartAccount implementation | [`0x74380212c159Ea2563bE0248B376bD20D2EFab49`](https://testnet.bscscan.com/address/0x74380212c159Ea2563bE0248B376bD20D2EFab49) | [`abi/SmartAccount.json`](abi/SmartAccount.json) |
+| DemoERC20 | [`0x42eFEd288d6dc55d49F35CaD70A2352f0Dd759f5`](https://testnet.bscscan.com/address/0x42eFEd288d6dc55d49F35CaD70A2352f0Dd759f5) | [`abi/DemoERC20.json`](abi/DemoERC20.json) |
 
 User accounts are EIP-1167 minimal proxies created later by `SmartAccountFactory.createAccount`. They use the `SmartAccount` ABI. The implementation above is locked and is not a user account.
 
@@ -32,24 +34,22 @@ User accounts are EIP-1167 minimal proxies created later by `SmartAccountFactory
 
 | Step | Transaction | Block |
 |---|---|---|
-| Deploy MockPQPrecompile | [`0xb9d893a1775c02fa8b9c2223beea7c041f6d69905cb7a469752c794c94d2a744`](https://testnet.bscscan.com/tx/0xb9d893a1775c02fa8b9c2223beea7c041f6d69905cb7a469752c794c94d2a744) | 149882215 |
-| Deploy PQVerify(`MockPQPrecompile`) | [`0x26b36dc0aaf764185e7499d1ed3bd8e2b255de1435ccad111615d4e7a2855713`](https://testnet.bscscan.com/tx/0x26b36dc0aaf764185e7499d1ed3bd8e2b255de1435ccad111615d4e7a2855713) | 149882270 |
-| Deploy PQRegister | [`0x4064504dd5c1ec818b312d15ea4d09dfaa974db08d7c47f19466f1c5f9f51cc8`](https://testnet.bscscan.com/tx/0x4064504dd5c1ec818b312d15ea4d09dfaa974db08d7c47f19466f1c5f9f51cc8) | 149882277 |
-| Deploy SmartAccountFactory, which also creates the SmartAccount implementation | [`0x90d2a932f320840a25efaf4802669f7c4899f4d4fdb2992b81cba2eda9df1764`](https://testnet.bscscan.com/tx/0x90d2a932f320840a25efaf4802669f7c4899f4d4fdb2992b81cba2eda9df1764) | 149882283 |
-| PQRegister.setFactory(SmartAccountFactory) | [`0x18159fd6e9aa870e6cf2c3bfeb11ca88e372853327668b00db6f6a3a602aeb8d`](https://testnet.bscscan.com/tx/0x18159fd6e9aa870e6cf2c3bfeb11ca88e372853327668b00db6f6a3a602aeb8d) | 149882286 |
-| Deploy DemoERC20 | [`0xe064aa00cdcda530979e92d6c32cd2a9a2bd5ccec908bed0e5e262200a8080f7`](https://testnet.bscscan.com/tx/0xe064aa00cdcda530979e92d6c32cd2a9a2bd5ccec908bed0e5e262200a8080f7) | 149882292 |
-| Redeploy DemoERC20 with owner mint | [`0x622143266a2e74dec8c9181c696db493c502301d55e923d8ceb0ff56d19c5280`](https://testnet.bscscan.com/tx/0x622143266a2e74dec8c9181c696db493c502301d55e923d8ceb0ff56d19c5280) | 149888262 |
-| Mint 20,000,000 PQD to deployer | [`0xd4a86580276ae310043bc63c28e4c4752eed049d879c21986031c8d6dbf15590`](https://testnet.bscscan.com/tx/0xd4a86580276ae310043bc63c28e4c4752eed049d879c21986031c8d6dbf15590) | 149888279 |
+| Deploy PQVerify(`MockPQPrecompile`) | [`0x88534c77fa7f6db9546b4c098e0df64252fe9fdfd1a830d60d0937a3a05a7581`](https://testnet.bscscan.com/tx/0x88534c77fa7f6db9546b4c098e0df64252fe9fdfd1a830d60d0937a3a05a7581) | 149907376 |
+| Deploy PQRegister | [`0x9082499da24c74e32c29b6dd4fc80218d5907d08ee4f69f5c01bd24bce13d0b1`](https://testnet.bscscan.com/tx/0x9082499da24c74e32c29b6dd4fc80218d5907d08ee4f69f5c01bd24bce13d0b1) | 149907383 |
+| Deploy SmartAccountFactory, which also creates the SmartAccount implementation | [`0x663c3adb6c552186cf1e2e7f867745706d18ad42d607133b4b4906bd9de98e9c`](https://testnet.bscscan.com/tx/0x663c3adb6c552186cf1e2e7f867745706d18ad42d607133b4b4906bd9de98e9c) | 149907433 |
+| PQRegister.setFactory(SmartAccountFactory) | [`0x30102bb2c357733d68901227d91892ac3e8a5ee1407284d46293bd9b7383c871`](https://testnet.bscscan.com/tx/0x30102bb2c357733d68901227d91892ac3e8a5ee1407284d46293bd9b7383c871) | 149907437 |
+| Deploy DemoERC20 | [`0xeb236ea83ec82a48f7317dc7819b1addb4ab3311386eb4cd3f9adf96b33cdda9`](https://testnet.bscscan.com/tx/0xeb236ea83ec82a48f7317dc7819b1addb4ab3311386eb4cd3f9adf96b33cdda9) | 149907448 |
+| Mint 20,000,000 PQD to deployer | [`0x5c259952170d5afca73304563812f6348bc2d35e07e93266668bcf654b093bf7`](https://testnet.bscscan.com/tx/0x5c259952170d5afca73304563812f6348bc2d35e07e93266668bcf654b093bf7) | 149907524 |
 
 ## Wiring checked on chain
 
 - `PQVerify.pqPrecompile` = `0x35e184BF640d72e8Dae095c845e07ee425dFA0B9`
-- `PQRegister.factory` = `0x397F310beCd3926761d9C409390d0EcfB0d58131`
-- `SmartAccountFactory.pqRegister` = `0x31E82D4f843158A0da42740707Dfc883f1be1885`
-- `SmartAccountFactory.pqVerifier` = `0x4291be7129b1405A60029cb40fD6BA211F72E2eE`
-- `SmartAccountFactory.implementation` = `0x995B4cb6cC6f6E0b3a50BD6E6a9E2f081aC47561`
+- `PQRegister.factory` = `0x2f7F848Cece532e63569B52DDc1053E640A4a519`
+- `SmartAccountFactory.pqRegister` = `0xe83c6C6d4088d453E348c0C4054aC2f24B7B4122`
+- `SmartAccountFactory.pqVerifier` = `0x4eED0878aD3C18a6D05652fD55015739361208B6`
+- `SmartAccountFactory.implementation` = `0x74380212c159Ea2563bE0248B376bD20D2EFab49`
 - `DemoERC20.symbol` = `PQD`
 - `DemoERC20.owner` = `0xA6e5966BcFaB29182B8028592f95865b6611DB35`
 - `DemoERC20.balanceOf(deployer)` = `20000000` PQD
 
-The first DemoERC20 at `0x28093a90dCe7BCD3Bf55997cBC67187F107Bac66` had no mint function. It was replaced by the redeploy above.
+The previous factory at `0x397F310beCd3926761d9C409390d0EcfB0d58131` stored only `pqPubKeyHash` and required `pqPublicKey` on `execute`. It was replaced by this redeploy.

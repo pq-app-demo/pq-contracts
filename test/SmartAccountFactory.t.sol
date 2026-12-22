@@ -70,7 +70,7 @@ contract SmartAccountFactoryTest is Test {
         SmartAccount account = SmartAccount(payable(deployed));
         assertEq(account.eoaOwner(), owner);
         assertEq(account.pqAlgo(), 1);
-        assertEq(account.pqPubKeyHash(), keccak256(pk));
+        assertEq(account.pqPubKey(), pk);
         assertEq(address(account.pqVerifier()), verifier);
         assertEq(account.nonce(), 0);
 

@@ -24,7 +24,7 @@ contract SmartAccount {
 
     address public eoaOwner;
     uint8 public pqAlgo;
-    bytes32 public pqPubKeyHash;
+    bytes public pqPubKey;
     IPQVerify public pqVerifier;
     uint256 public nonce;
 
@@ -43,7 +43,7 @@ contract SmartAccount {
 
         eoaOwner = owner_;
         pqAlgo = pqAlgo_;
-        pqPubKeyHash = keccak256(pqPublicKey);
+        pqPubKey = pqPublicKey;
         pqVerifier = IPQVerify(pqVerifier_);
     }
 
@@ -63,14 +63,12 @@ contract SmartAccount {
         bytes calldata data,
         uint256 deadline,
         bytes calldata ecdsaSig,
-        bytes calldata pqPublicKey,
         bytes calldata pqSignature
     ) external returns (bytes memory result) {
         require(block.timestamp <= deadline, "Expired");
         require(target != address(0), "Invalid address");
-        require(keccak256(pqPublicKey) == pqPubKeyHash, "Invalid PQ public key");
         require(pqSignature.length == ML_DSA_65_SIG_LEN, "Invalid PQ signature");
-        _verifySignatures(target, value, data, deadline, ecdsaSig, pqPublicKey, pqSignature);
+        _verifySignatures(target, value, data, deadline, ecdsaSig, pqSignature);
         return _perform(target, value, data);
     }
 
@@ -80,12 +78,11 @@ contract SmartAccount {
         bytes calldata data,
         uint256 deadline,
         bytes calldata ecdsaSig,
-        bytes calldata pqPublicKey,
         bytes calldata pqSignature
     ) internal view {
         (, bytes32 digest) = _hashIntent(target, value, data, deadline);
         require(_recoverSigner(digest, ecdsaSig) == eoaOwner, "Invalid ECDSA signature");
-        require(pqVerifier.verify(pqAlgo, pqPublicKey, pqSignature, digest), "Invalid PQ signature");
+        require(pqVerifier.verify(pqAlgo, pqPubKey, pqSignature, digest), "Invalid PQ signature");
     }
 
     /// @dev nonce increments before the external call, so a reentrant call sees the next intent.
