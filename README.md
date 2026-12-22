@@ -1,28 +1,28 @@
 # pq-contracts
 
-BSC Testnet 上的轨道 B 混合签名合约：`PQVerify`、`PQRegister`、`SmartAccountFactory`、`SmartAccount`。
+Track B hybrid-signature contracts on BSC Testnet: `PQVerify`, `PQRegister`, `SmartAccountFactory`, and `SmartAccount`.
 
-执行顺序固定为 ECDSA 验签、`PQVerify` 对节点预编译做 `STATICCALL`、递增 `nonce` 后执行 `calldata`。任何一步失败都会整笔 `revert`。合约里没有 `Pending / Verified / Rejected`，也没有单签放行。
+Execution order is fixed: ECDSA verification, a `STATICCALL` from `PQVerify` to the node precompile, then increment `nonce` and run `calldata`. Any failed step reverts the whole transaction. The contracts have no `Pending / Verified / Rejected` states, and a single signature cannot authorize execution.
 
-## 部署顺序
+## Deployment order
 
-1. `PQVerify`，构造参数是节点已启用的 PQ 预编译地址。
-2. `PQRegister`。
-3. `SmartAccountFactory`，传入注册表和 `PQVerify`。
-4. `PQRegister.setFactory(factory)`，只可设置一次。
-5. 用户自己调用 `createAccount`。工厂用 EIP-1167 最小代理克隆 `SmartAccount`，初始化后写入双向映射。实现合约由工厂构造时部署，并在构造函数里锁定，不能再被初始化。
+1. `PQVerify`, with the PQ precompile address already enabled on the node.
+2. `PQRegister`.
+3. `SmartAccountFactory`, passing the registry and `PQVerify`.
+4. `PQRegister.setFactory(factory)`, which can be set only once.
+5. The user calls `createAccount`. The factory clones `SmartAccount` as an EIP-1167 minimal proxy, initializes it, and writes the bidirectional mapping. The factory deploys the implementation in its constructor and locks it there, so the implementation cannot be initialized.
 
-注册表只接受工厂写入，且一个 EOA 只能绑定一次。这样钱包弹窗不能把查询地址改到别的合约，陌生人也无法抢先用自己的 ML-DSA 公钥占用该 EOA。
+The registry accepts writes only from the factory, and each EOA can bind only once. A wallet prompt therefore cannot point lookups at another contract, and a stranger cannot occupy that EOA first with their own ML-DSA public key.
 
-## 本地测试
+## Local tests
 
 ```bash
 forge test
 ```
 
-每个合约有独立测试文件：`IntentHash`、`PQRegister`、`PQVerify`、`SmartAccount`、`SmartAccountFactory`、`DemoERC20`、`MockPQPrecompile`。`TrackB.t.sol` 覆盖整条轨道 B 调用路径。
+Each contract has its own test file: `IntentHash`, `PQRegister`, `PQVerify`, `SmartAccount`, `SmartAccountFactory`, `DemoERC20`, and `MockPQPrecompile`. `TrackB.t.sol` covers the full Track B call path.
 
-`src/dev/MockPQPrecompile.sol` 只用于测试和 chain id `31337`。它按开关返回布尔值，不验 ML-DSA-65。
+`src/dev/MockPQPrecompile.sol` is only for tests and chain id `31337`. It returns a boolean from a switch and does not verify ML-DSA-65.
 
 ```bash
 cp .env.example .env
@@ -30,7 +30,7 @@ anvil
 forge script script/DeployLocal.s.sol --rpc-url local --broadcast
 ```
 
-`DeployLocal` 读取 `LOCAL_CHAIN_ID`、`LOCAL_RPC_URL` 和 `LOCAL_PRIVATE_KEY`。RPC 返回的 chain id 必须等于 `LOCAL_CHAIN_ID`，且该值只能是 `31337`。
+`DeployLocal` reads `LOCAL_CHAIN_ID`, `LOCAL_RPC_URL`, and `LOCAL_PRIVATE_KEY`. The chain id returned by the RPC must equal `LOCAL_CHAIN_ID`, and that value can only be `31337`.
 
 ## BSC Testnet
 
@@ -43,9 +43,9 @@ forge script script/Deploy.s.sol \
   --slow
 ```
 
-`foundry.toml` 的 `bsc_testnet` 端点读取 `RPC_URL`。`Deploy` 读取 `CHAIN_ID`、`RPC_URL`、`EXPLORER_URL`、`PRIVATE_KEY` 和 `PQ_PRECOMPILE`，并在 RPC 的 chain id 与 `CHAIN_ID` 不一致时停止。`PQ_PRECOMPILE` 留空时不要部署。预编译不存在时，`PQVerify.verify` 返回 `false`，`execute` 回滚。
+The `bsc_testnet` endpoint in `foundry.toml` reads `RPC_URL`. `Deploy` reads `CHAIN_ID`, `RPC_URL`, `EXPLORER_URL`, `PRIVATE_KEY`, and `PQ_PRECOMPILE`, and stops if the RPC chain id does not match `CHAIN_ID`. Leave `PQ_PRECOMPILE` empty and do not deploy. If the precompile is missing, `PQVerify.verify` returns `false` and `execute` reverts.
 
-开源验证。先把 `.env` 载入当前 shell，这样 `$CHAIN_ID` 和 `$PQ_PRECOMPILE` 才有值。`ETHERSCAN_API_URL` 和 `BSCSCAN_API_KEY` 由 Foundry 从 `.env` 读取：
+Source verification. Load `.env` into the current shell first so `$CHAIN_ID` and `$PQ_PRECOMPILE` have values. Foundry reads `ETHERSCAN_API_URL` and `BSCSCAN_API_KEY` from `.env`:
 
 ```bash
 set -a && source .env && set +a
@@ -58,15 +58,15 @@ forge verify-contract <address> src/SmartAccountFactory.sol:SmartAccountFactory 
   --watch
 ```
 
-`SmartAccount` 实现合约没有构造参数。用户账户是指向它的 45 字节最小代理，身份在 `initialize` 时写入代理存储。开源验证实现合约即可，代理按 EIP-1167 对照 `factory.implementation()`。
+The `SmartAccount` implementation has no constructor arguments. User accounts are 45-byte minimal proxies that point at it, and identity is written to proxy storage in `initialize`. Verify the implementation contract. Match each proxy to `factory.implementation()` as EIP-1167.
 
-编译器：solc `0.8.24`，optimizer runs `200`，`via_ir = true`。开源验证需要带上同一套设置。
+Compiler: solc `0.8.24`, optimizer runs `200`, `via_ir = true`. Source verification needs the same settings.
 
-## 签名
+## Signatures
 
-`hashIntent` 返回：
+`hashIntent` returns:
 
 - `innerHash = keccak256(abi.encode(chainId, account, target, value, data, nonce, deadline))`
 - `digest = keccak256("\x19Ethereum Signed Message:\n32" || innerHash)`
 
-MetaMask 对 32 字节 `innerHash` 做 `personal_sign`。ML-DSA-65 对 32 字节 `digest` 签名。公钥 1952 字节，签名 3309 字节。`initialize` 把完整公钥写入 `pqPubKey`。`execute` 只接收 ECDSA 签名和 ML-DSA 签名，验签时使用账户里保存的公钥。
+MetaMask `personal_sign`s the 32-byte `innerHash`. ML-DSA-65 signs the 32-byte `digest`. The public key is 1952 bytes and the signature is 3309 bytes. `initialize` stores the full public key in `pqPubKey`. `execute` accepts only the ECDSA signature and the ML-DSA signature, and verification uses the public key stored on the account.
