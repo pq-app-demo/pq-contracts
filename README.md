@@ -20,6 +20,8 @@ BSC Testnet 上的轨道 B 混合签名合约：`PQVerify`、`PQRegister`、`Sma
 forge test
 ```
 
+每个合约有独立测试文件：`IntentHash`、`PQRegister`、`PQVerify`、`SmartAccount`、`SmartAccountFactory`、`DemoERC20`、`MockPQPrecompile`。`TrackB.t.sol` 覆盖整条轨道 B 调用路径。
+
 `src/dev/MockPQPrecompile.sol` 只用于测试和 chain id `31337`。它按开关返回布尔值，不验 ML-DSA-65。
 
 ```bash
@@ -34,7 +36,7 @@ forge script script/DeployLocal.s.sol --rpc-url local --broadcast
 
 ```bash
 cp .env.example .env
-# 填入 PRIVATE_KEY、PQ_PRECOMPILE、BSCSCAN_API_KEY
+# Fill in PRIVATE_KEY, PQ_PRECOMPILE, and BSCSCAN_API_KEY
 forge script script/Deploy.s.sol \
   --rpc-url bsc_testnet \
   --broadcast \

@@ -7,7 +7,7 @@ import "../src/PQRegister.sol";
 import "../src/SmartAccountFactory.sol";
 import "../src/DemoERC20.sol";
 
-/// @notice 按 .env 的 CHAIN_ID 部署。PQ_PRECOMPILE 必须是该链节点已经启用的预编译地址。
+/// @notice Deploys for CHAIN_ID from .env. PQ_PRECOMPILE must be a precompile address already enabled on that chain's node.
 contract Deploy is Script {
     function run() external {
         uint256 chainId = vm.envUint("CHAIN_ID");

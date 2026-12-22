@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// @notice 测试网演示用 ERC-20。每个地址可领取一次，用来验证代币迁入。
+/// @notice Testnet demo ERC-20. Each address may claim once, to exercise token migration.
 contract DemoERC20 {
     string public constant name = "PQ Demo Token";
     string public constant symbol = "PQD";

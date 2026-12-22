@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// @notice 轨道 B 交易意图摘要。ECDSA 与 ML-DSA-65 签的是同一个 digest。
+/// @notice Track B transaction intent digest. ECDSA and ML-DSA-65 sign the same digest.
 library IntentHash {
     function compute(
         uint256 chainId,

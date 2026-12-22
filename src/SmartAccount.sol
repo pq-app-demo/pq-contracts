@@ -13,8 +13,8 @@ interface IPQVerify {
 }
 
 /// @title SmartAccount
-/// @notice 轨道 B 单笔原子执行：ECDSA → PQ 预编译 → 递增 nonce 并执行 calldata。
-///         不存在 Pending / Verified / Rejected，失败直接 revert，不降级。
+/// @notice Track B single-transaction atomic execution: ECDSA, then the PQ precompile, then increment nonce and run calldata.
+///         There is no Pending / Verified / Rejected state. Failure reverts immediately, with no fallback.
 contract SmartAccount {
     uint8 public constant ALGO_ML_DSA_65 = 1;
     uint256 public constant ML_DSA_65_PK_LEN = 1952;
@@ -30,7 +30,7 @@ contract SmartAccount {
 
     event Executed(address indexed target, uint256 value, bytes data, uint256 nonce);
 
-    /// @dev 锁住实现合约本身。代理的存储是空的，由工厂调用 initialize。
+    /// @dev Locks the implementation itself. Proxy storage starts empty and the factory calls initialize.
     constructor() {
         eoaOwner = address(1);
     }
@@ -88,7 +88,7 @@ contract SmartAccount {
         require(pqVerifier.verify(pqAlgo, pqPublicKey, pqSignature, digest), "Invalid PQ signature");
     }
 
-    /// @dev nonce 在外部调用前递增，重入看到的是下一笔意图。
+    /// @dev nonce increments before the external call, so a reentrant call sees the next intent.
     function _perform(address target, uint256 value, bytes calldata data) internal returns (bytes memory result) {
         uint256 currentNonce = nonce++;
         (bool success, bytes memory returnData) = target.call{value: value}(data);

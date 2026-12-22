@@ -9,7 +9,7 @@ interface IPQRegister {
 }
 
 /// @title SmartAccountFactory
-/// @notice 用 EIP-1167 最小代理为每个 EOA 克隆 SmartAccount，并立即写入注册表。
+/// @notice Clones SmartAccount as an EIP-1167 minimal proxy for each EOA and writes the registry immediately.
 contract SmartAccountFactory {
     IPQRegister public immutable pqRegister;
     address public immutable pqVerifier;
@@ -52,7 +52,7 @@ contract SmartAccountFactory {
         emit AccountCreated(eoaOwner, smartAccount, pqAlgo);
     }
 
-    /// @dev 地址同时承诺 EOA、算法、公钥和调用方盐。代理字节码本身只包含实现地址。
+    /// @dev The address commits to the EOA, algorithm, public key, and caller salt. The proxy bytecode itself only embeds the implementation address.
     function _proxySalt(address eoaOwner, uint8 pqAlgo, bytes calldata pqPublicKey, bytes32 salt)
         internal
         pure

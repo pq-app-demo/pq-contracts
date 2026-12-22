@@ -2,10 +2,10 @@
 pragma solidity ^0.8.20;
 
 /// @title PQRegister
-/// @notice `<eoa, smart account>` 双向映射。
-/// @dev 技术方案第 5 节要求先部署注册表，再部署工厂，最后授权工厂。
-///      因此工厂地址不进构造函数，而由部署者调用一次 `setFactory`。
-///      映射只允许工厂写入，避免 EOA 把查询路径绑到未审计合约上。
+/// @notice Bidirectional mapping between an EOA and its smart account.
+/// @dev Section 5 of the design requires deploying the registry first, then the factory, then authorizing the factory.
+///      The factory address is therefore not a constructor argument; the deployer calls `setFactory` once.
+///      Only the factory may write the mapping, so an EOA cannot point lookups at an unaudited contract.
 contract PQRegister {
     mapping(address => address) public eoaToAccount;
     mapping(address => address) public accountToEoa;

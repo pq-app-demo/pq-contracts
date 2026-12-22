@@ -2,9 +2,9 @@
 pragma solidity ^0.8.20;
 
 /// @title PQVerify
-/// @notice 轨道 B 的同步验签入口。只 STATICCALL 节点 PQ 预编译，没有链下回执。
+/// @notice Track B synchronous verification entry. It only STATICCALLs the node PQ precompile and has no off-chain receipt.
 contract PQVerify {
-    /// @notice 1 = ML-DSA-65 (FIPS 204)。本基线不接受其他算法。
+    /// @notice 1 = ML-DSA-65 (FIPS 204). This baseline accepts no other algorithm.
     uint8 public constant ALGO_ML_DSA_65 = 1;
 
     address public immutable pqPrecompile;
@@ -14,7 +14,7 @@ contract PQVerify {
         pqPrecompile = precompile;
     }
 
-    /// @notice 预编译缺失、返回失败或结果不是 bool 时返回 false。调用方必须据此 revert。
+    /// @notice Returns false if the precompile is missing, the call fails, or the result is not a bool. Callers must revert on false.
     function verify(
         uint8 pqAlgo,
         bytes calldata pqPublicKey,

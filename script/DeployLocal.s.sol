@@ -8,7 +8,7 @@ import "../src/SmartAccountFactory.sol";
 import "../src/DemoERC20.sol";
 import "../src/dev/MockPQPrecompile.sol";
 
-/// @notice 仅 LOCAL_CHAIN_ID 31337。桩预编译固定返回 true，用来在本地走通调用路径。
+/// @notice LOCAL_CHAIN_ID 31337 only. The stub precompile always returns true, to exercise the call path locally.
 contract DeployLocal is Script {
     function run() external {
         uint256 chainId = vm.envUint("LOCAL_CHAIN_ID");
