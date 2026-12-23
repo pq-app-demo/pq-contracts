@@ -6,6 +6,7 @@ import "../src/PQVerify.sol";
 import "../src/PQRegister.sol";
 import "../src/SmartAccountFactory.sol";
 import "../src/DemoERC20.sol";
+import "../src/Sweeper.sol";
 
 /// @notice Deploys for CHAIN_ID from .env. PQ_PRECOMPILE must be a precompile address already enabled on that chain's node.
 contract Deploy is Script {
@@ -24,6 +25,7 @@ contract Deploy is Script {
         SmartAccountFactory factory = new SmartAccountFactory(address(register), address(verify));
         register.setFactory(address(factory));
         DemoERC20 token = new DemoERC20();
+        Sweeper sweeper = new Sweeper(address(register));
 
         vm.stopBroadcast();
 
@@ -35,5 +37,6 @@ contract Deploy is Script {
         console2.log("SmartAccountFactory", address(factory));
         console2.log("SmartAccountImplementation", factory.implementation());
         console2.log("DemoERC20", address(token));
+        console2.log("Sweeper", address(sweeper));
     }
 }

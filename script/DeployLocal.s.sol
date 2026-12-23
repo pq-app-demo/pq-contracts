@@ -6,6 +6,7 @@ import "../src/PQVerify.sol";
 import "../src/PQRegister.sol";
 import "../src/SmartAccountFactory.sol";
 import "../src/DemoERC20.sol";
+import "../src/Sweeper.sol";
 import "../src/dev/MockPQPrecompile.sol";
 
 /// @notice LOCAL_CHAIN_ID 31337 only. The stub precompile always returns true, to exercise the call path locally.
@@ -25,6 +26,7 @@ contract DeployLocal is Script {
         SmartAccountFactory factory = new SmartAccountFactory(address(register), address(verify));
         register.setFactory(address(factory));
         DemoERC20 token = new DemoERC20();
+        Sweeper sweeper = new Sweeper(address(register));
 
         vm.stopBroadcast();
 
@@ -36,5 +38,6 @@ contract DeployLocal is Script {
         console2.log("SmartAccountFactory", address(factory));
         console2.log("SmartAccountImplementation", factory.implementation());
         console2.log("DemoERC20", address(token));
+        console2.log("Sweeper", address(sweeper));
     }
 }

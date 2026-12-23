@@ -27,6 +27,7 @@ This redeploy stores the full ML-DSA public key on `SmartAccount.pqPubKey`. `exe
 | SmartAccountFactory | [`0x2f7F848Cece532e63569B52DDc1053E640A4a519`](https://testnet.bscscan.com/address/0x2f7F848Cece532e63569B52DDc1053E640A4a519) | [`abi/SmartAccountFactory.json`](abi/SmartAccountFactory.json) |
 | SmartAccount implementation | [`0x74380212c159Ea2563bE0248B376bD20D2EFab49`](https://testnet.bscscan.com/address/0x74380212c159Ea2563bE0248B376bD20D2EFab49) | [`abi/SmartAccount.json`](abi/SmartAccount.json) |
 | DemoERC20 | [`0x42eFEd288d6dc55d49F35CaD70A2352f0Dd759f5`](https://testnet.bscscan.com/address/0x42eFEd288d6dc55d49F35CaD70A2352f0Dd759f5) | [`abi/DemoERC20.json`](abi/DemoERC20.json) |
+| Sweeper | [`0xDdF296d7da64536f4C7B3DdbF8636AB58c5597df`](https://testnet.bscscan.com/address/0xDdF296d7da64536f4C7B3DdbF8636AB58c5597df) | [`abi/Sweeper.json`](abi/Sweeper.json) |
 
 User accounts are EIP-1167 minimal proxies created later by `SmartAccountFactory.createAccount`. They use the `SmartAccount` ABI. The implementation above is locked and is not a user account.
 
@@ -40,6 +41,7 @@ User accounts are EIP-1167 minimal proxies created later by `SmartAccountFactory
 | PQRegister.setFactory(SmartAccountFactory) | [`0x30102bb2c357733d68901227d91892ac3e8a5ee1407284d46293bd9b7383c871`](https://testnet.bscscan.com/tx/0x30102bb2c357733d68901227d91892ac3e8a5ee1407284d46293bd9b7383c871) | 149907437 |
 | Deploy DemoERC20 | [`0xeb236ea83ec82a48f7317dc7819b1addb4ab3311386eb4cd3f9adf96b33cdda9`](https://testnet.bscscan.com/tx/0xeb236ea83ec82a48f7317dc7819b1addb4ab3311386eb4cd3f9adf96b33cdda9) | 149907448 |
 | Mint 20,000,000 PQD to deployer | [`0x5c259952170d5afca73304563812f6348bc2d35e07e93266668bcf654b093bf7`](https://testnet.bscscan.com/tx/0x5c259952170d5afca73304563812f6348bc2d35e07e93266668bcf654b093bf7) | 149907524 |
+| Deploy Sweeper(`PQRegister`), added on 2026-12-23 | [`0x41827b37892044aa614307740ae58df146405830bc2c30ef9005d9b247c4367a`](https://testnet.bscscan.com/tx/0x41827b37892044aa614307740ae58df146405830bc2c30ef9005d9b247c4367a) | 150114061 |
 
 ## Wiring checked on chain
 
@@ -48,6 +50,7 @@ User accounts are EIP-1167 minimal proxies created later by `SmartAccountFactory
 - `SmartAccountFactory.pqRegister` = `0xe83c6C6d4088d453E348c0C4054aC2f24B7B4122`
 - `SmartAccountFactory.pqVerifier` = `0x4eED0878aD3C18a6D05652fD55015739361208B6`
 - `SmartAccountFactory.implementation` = `0x74380212c159Ea2563bE0248B376bD20D2EFab49`
+- `Sweeper.register` = `0xe83c6C6d4088d453E348c0C4054aC2f24B7B4122`
 - `DemoERC20.symbol` = `PQD`
 - `DemoERC20.owner` = `0xA6e5966BcFaB29182B8028592f95865b6611DB35`
 - `DemoERC20.balanceOf(deployer)` = `20000000` PQD

@@ -1,6 +1,6 @@
 # pq-contracts
 
-Track B hybrid-signature contracts on BSC Testnet: `PQVerify`, `PQRegister`, `SmartAccountFactory`, and `SmartAccount`.
+Track B hybrid-signature contracts on BSC Testnet: `PQVerify`, `PQRegister`, `SmartAccountFactory`, `SmartAccount`, and the optional `Sweeper`.
 
 Execution order is fixed: ECDSA verification, a `STATICCALL` from `PQVerify` to the node precompile, then increment `nonce` and run `calldata`. Any failed step reverts the whole transaction. The contracts have no `Pending / Verified / Rejected` states, and a single signature cannot authorize execution.
 
@@ -11,6 +11,7 @@ Execution order is fixed: ECDSA verification, a `STATICCALL` from `PQVerify` to 
 3. `SmartAccountFactory`, passing the registry and `PQVerify`.
 4. `PQRegister.setFactory(factory)`, which can be set only once.
 5. The user calls `createAccount`. The factory clones `SmartAccount` as an EIP-1167 minimal proxy, initializes it, and writes the bidirectional mapping. The factory deploys the implementation in its constructor and locks it there, so the implementation cannot be initialized.
+6. `Sweeper`, passing the registry. It is independent of the other contracts and can be added to an existing deployment.
 
 The registry accepts writes only from the factory, and each EOA can bind only once. A wallet prompt therefore cannot point lookups at another contract, and a stranger cannot occupy that EOA first with their own ML-DSA public key.
 
@@ -20,7 +21,7 @@ The registry accepts writes only from the factory, and each EOA can bind only on
 forge test
 ```
 
-Each contract has its own test file: `IntentHash`, `PQRegister`, `PQVerify`, `SmartAccount`, `SmartAccountFactory`, `DemoERC20`, and `MockPQPrecompile`. `TrackB.t.sol` covers the full Track B call path.
+Each contract has its own test file: `IntentHash`, `PQRegister`, `PQVerify`, `SmartAccount`, `SmartAccountFactory`, `DemoERC20`, `Sweeper`, and `MockPQPrecompile`. `TrackB.t.sol` covers the full Track B call path.
 
 `src/dev/MockPQPrecompile.sol` is only for tests and chain id `31337`. It returns a boolean from a switch and does not verify ML-DSA-65.
 
@@ -45,6 +46,17 @@ forge script script/Deploy.s.sol \
 
 The `bsc_testnet` endpoint in `foundry.toml` reads `RPC_URL`. `Deploy` reads `CHAIN_ID`, `RPC_URL`, `EXPLORER_URL`, `PRIVATE_KEY`, and `PQ_PRECOMPILE`, and stops if the RPC chain id does not match `CHAIN_ID`. Leave `PQ_PRECOMPILE` empty and do not deploy. If the precompile is missing, `PQVerify.verify` returns `false` and `execute` reverts.
 
+To add only `Sweeper` to the existing deployment, set `PQ_REGISTER` and run:
+
+```bash
+forge script script/DeploySweeper.s.sol --rpc-url bsc_testnet --broadcast \
+  --legacy --with-gas-price 0.1gwei
+```
+
+The explicit gas price matters: without it, Foundry can estimate 1 wei on this network and the transaction stays pending.
+
+Put the printed address and its deployment block into `pq-keeper/.env`, and the address into `pq-web/.env` as `VITE_SWEEPER`.
+
 Source verification. Load `.env` into the current shell first so `$CHAIN_ID` and `$PQ_PRECOMPILE` have values. Foundry reads `ETHERSCAN_API_URL` and `BSCSCAN_API_KEY` from `.env`:
 
 ```bash
@@ -56,11 +68,22 @@ forge verify-contract <address> src/PQRegister.sol:PQRegister --chain $CHAIN_ID 
 forge verify-contract <address> src/SmartAccountFactory.sol:SmartAccountFactory \
   --chain $CHAIN_ID --constructor-args $(cast abi-encode "constructor(address,address)" $REGISTER $VERIFY) \
   --watch
+forge verify-contract <address> src/Sweeper.sol:Sweeper \
+  --chain $CHAIN_ID --constructor-args $(cast abi-encode "constructor(address)" $PQ_REGISTER) \
+  --watch
 ```
 
 The `SmartAccount` implementation has no constructor arguments. User accounts are 45-byte minimal proxies that point at it, and identity is written to proxy storage in `initialize`. Verify the implementation contract. Match each proxy to `factory.implementation()` as EIP-1167.
 
 Compiler: solc `0.8.24`, optimizer runs `200`, `via_ir = true`. Source verification needs the same settings.
+
+## Sweeper
+
+`sweep(eoa, token)` moves the full ERC-20 balance of an EOA into its registered smart account. The EOA opts in once per token with `approve(sweeper, amount)` and opts out with `approve(sweeper, 0)`.
+
+Anyone can call `sweep`, because the destination is read from `PQRegister` and each EOA binds only once. The contract has no owner, cannot be upgraded, and never holds tokens. It cannot move native BNB. An ERC-20 transfer does not call the recipient, so something must trigger each sweep: `pq-keeper` does this.
+
+Sweeping narrows the time tokens sit behind an ECDSA-only key. It does not make the EOA quantum-resistant.
 
 ## Signatures
 
