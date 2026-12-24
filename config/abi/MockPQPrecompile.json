@@ -5,6 +5,19 @@
   },
   {
     "type": "function",
+    "name": "INPUT_LEN",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "pass",
     "inputs": [],
     "outputs": [

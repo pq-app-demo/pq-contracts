@@ -23,7 +23,7 @@ forge test
 
 Each contract has its own test file: `IntentHash`, `PQRegister`, `PQVerify`, `SmartAccount`, `SmartAccountFactory`, `DemoERC20`, `Sweeper`, and `MockPQPrecompile`. `TrackB.t.sol` covers the full Track B call path.
 
-`src/dev/MockPQPrecompile.sol` is only for tests and chain id `31337`. It returns a boolean from a switch and does not verify ML-DSA-65.
+`src/dev/MockPQPrecompile.sol` is only for tests and chain id `31337`. It returns a BEP-736-style `1` or `0` from a switch and does not verify ML-DSA-65. BSC Testnet uses the node precompile at `0x71`.
 
 ```bash
 cp .env.example .env
@@ -44,7 +44,7 @@ forge script script/Deploy.s.sol \
   --slow
 ```
 
-The `bsc_testnet` endpoint in `foundry.toml` reads `RPC_URL`. `Deploy` reads `CHAIN_ID`, `RPC_URL`, `EXPLORER_URL`, `PRIVATE_KEY`, and `PQ_PRECOMPILE`, and stops if the RPC chain id does not match `CHAIN_ID`. Leave `PQ_PRECOMPILE` empty and do not deploy. If the precompile is missing, `PQVerify.verify` returns `false` and `execute` reverts.
+The `bsc_testnet` endpoint in `foundry.toml` reads `RPC_URL`. `Deploy` reads `CHAIN_ID`, `RPC_URL`, `EXPLORER_URL`, `PRIVATE_KEY`, and `PQ_PRECOMPILE`, and stops if the RPC chain id does not match `CHAIN_ID`. On chain id `97`, `PQ_PRECOMPILE` must be `0x71`. Leave `PQ_PRECOMPILE` empty and do not deploy. `PQVerify` STATICCALLs `publicKey || message || signature` and accepts only a 32-byte result equal to `1`. If the precompile is missing, `PQVerify.verify` returns `false` and `execute` reverts.
 
 To add only `Sweeper` to the existing deployment, set `PQ_REGISTER` and run:
 
@@ -92,4 +92,4 @@ Sweeping narrows the time tokens sit behind an ECDSA-only key. It does not make 
 - `innerHash = keccak256(abi.encode(chainId, account, target, value, data, nonce, deadline))`
 - `digest = keccak256("\x19Ethereum Signed Message:\n32" || innerHash)`
 
-MetaMask `personal_sign`s the 32-byte `innerHash`. ML-DSA-65 signs the 32-byte `digest`. The public key is 1952 bytes and the signature is 3309 bytes. `initialize` stores the full public key in `pqPubKey`. `execute` accepts only the ECDSA signature and the ML-DSA signature, and verification uses the public key stored on the account.
+MetaMask `personal_sign`s the 32-byte `innerHash`. ML-DSA-65 signs the 32-byte `digest`. The public key is 1952 bytes and the signature is 3309 bytes. `initialize` stores the full public key in `pqPubKey`. `execute` accepts only the ECDSA signature and the ML-DSA signature, and verification uses the public key stored on the account. `PQVerify` then STATICCALLs the precompile with `abi.encodePacked(pqPublicKey, digest, pqSignature)`.

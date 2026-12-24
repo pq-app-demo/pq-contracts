@@ -10,6 +10,8 @@ import "../src/Sweeper.sol";
 
 /// @notice Deploys for CHAIN_ID from .env. PQ_PRECOMPILE must be a precompile address already enabled on that chain's node.
 contract Deploy is Script {
+    address internal constant BSC_MLDSA65_PRECOMPILE = address(0x71);
+
     function run() external {
         uint256 chainId = vm.envUint("CHAIN_ID");
         require(block.chainid == chainId, "CHAIN_ID does not match RPC");
@@ -17,6 +19,9 @@ contract Deploy is Script {
         string memory explorer = vm.envString("EXPLORER_URL");
         address precompile = vm.envAddress("PQ_PRECOMPILE");
         uint256 privateKey = vm.envUint("PRIVATE_KEY");
+        if (chainId == 97) {
+            require(precompile == BSC_MLDSA65_PRECOMPILE, "PQ_PRECOMPILE must be 0x71");
+        }
 
         vm.startBroadcast(privateKey);
 
